@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Bookings</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Bookings Admin</h1>
+      <a href="index.html" class="btn-link btn-secondary">View Customer Page</a>
+    </div>
+
+    <form action="/api/auth/logout" method="POST">
+      <button type="submit" class="btn-secondary">Log Out</button>
+    </form>
+  </header>
+
+  <main>
+    <section aria-labelledby="filters-heading">
+      <h2 id="filters-heading">Filter Bookings</h2>
+      <div id="admin-message" class="alert-error" role="alert"></div>
+
+      <form id="filter-form" method="GET">
+        <div class="form-group">
+          <label for="filter_date">Date</label>
+          <input type="date" id="filter_date" name="date">
+        </div>
+
+        <div class="form-group">
+          <label for="filter_status">Status</label>
+          <select id="filter_status" name="status">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="done">Done</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <button type="submit">Apply Filter</button>
+        <button type="reset" id="reset-filters" class="btn-secondary">Reset</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="bookings-heading">
+      <h2 id="bookings-heading">Bookings (Newest First)</h2>
+      <div id="bookings-list"></div>
+    </section>
+  </main>
+</body>
+</html>

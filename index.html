@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book an Appointment</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Book a Service</h1>
+    <a href="login.html" class="btn-link btn-secondary">Admin Login</a>
+  </header>
+
+  <main>
+    <section aria-labelledby="services-heading">
+      <h2 id="services-heading">Available Services</h2>
+      <div id="services-list"></div>
+    </section>
+
+    <section id="booking-section" aria-labelledby="booking-heading">
+      <h2 id="booking-heading">Make a Booking</h2>
+      <div id="form-message" class="alert-error" role="alert"></div>
+
+      <form id="booking-form" action="/api/bookings" method="POST" novalidate>
+        <div class="form-group">
+          <label for="service_id">Service</label>
+          <select id="service_id" name="service_id" required>
+            <option value="">-- Select a service --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="booking_date">Date</label>
+          <input type="date" id="booking_date" name="booking_date" required>
+        </div>
+
+        <div class="form-group">
+          <label for="time_slot">Time Slot</label>
+          <select id="time_slot" name="time_slot" required>
+            <option value="">-- Select a time slot --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="customer_name">Your Name</label>
+          <input type="text" id="customer_name" name="customer_name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="customer_phone">Phone Number</label>
+          <input type="tel" id="customer_phone" name="customer_phone" required>
+        </div>
+
+        <button type="submit">Confirm Booking</button>
+      </form>
+    </section>
+
+    <section id="receipt-section" aria-labelledby="receipt-heading" hidden>
+      <div class="alert-success" role="status">
+        <strong>Booking Successful!</strong> Your slot has been reserved.
+      </div>
+
+      <h2 id="receipt-heading">Booking Receipt</h2>
+      <div id="receipt-details" class="receipt-box"></div>
+
+      <div class="receipt-actions">
+        <button type="button" id="book-another-btn" class="btn-secondary">Book Another Slot</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
