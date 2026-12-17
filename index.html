@@ -4,71 +4,124 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Book an Appointment</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header>
     <h1>Book a Service</h1>
-    <a href="login.html" class="btn-link btn-secondary">Admin Login</a>
+    <a href="/login" class="btn-link btn-secondary">Admin Login</a>
   </header>
 
   <main>
-    <section aria-labelledby="services-heading">
-      <h2 id="services-heading">Available Services</h2>
-      <div id="services-list"></div>
-    </section>
-
-    <section id="booking-section" aria-labelledby="booking-heading">
-      <h2 id="booking-heading">Make a Booking</h2>
-      <div id="form-message" class="alert-error" role="alert"></div>
-
-      <form id="booking-form" action="/api/bookings" method="POST" novalidate>
-        <div class="form-group">
-          <label for="service_id">Service</label>
-          <select id="service_id" name="service_id" required>
-            <option value="">-- Select a service --</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="booking_date">Date</label>
-          <input type="date" id="booking_date" name="booking_date" required>
-        </div>
-
-        <div class="form-group">
-          <label for="time_slot">Time Slot</label>
-          <select id="time_slot" name="time_slot" required>
-            <option value="">-- Select a time slot --</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="customer_name">Your Name</label>
-          <input type="text" id="customer_name" name="customer_name" required>
-        </div>
-
-        <div class="form-group">
-          <label for="customer_phone">Phone Number</label>
-          <input type="tel" id="customer_phone" name="customer_phone" required>
-        </div>
-
-        <button type="submit">Confirm Booking</button>
-      </form>
-    </section>
-
-    <section id="receipt-section" aria-labelledby="receipt-heading" hidden>
-      <div class="alert-success" role="status">
-        <strong>Booking Successful!</strong> Your slot has been reserved.
-      </div>
-
-      <h2 id="receipt-heading">Booking Receipt</h2>
-      <div id="receipt-details" class="receipt-box"></div>
-
-      <div class="receipt-actions">
-        <button type="button" id="book-another-btn" class="btn-secondary">Book Another Slot</button>
+    <section>
+      <h2>Available Services</h2>
+      <div id="services-list">
+        {% for s in services %}
+          <div class="booking-card">
+            <div>
+              <strong>{{ s.name }}</strong><br>
+              <span>{{ s.duration_mins }} mins</span>
+            </div>
+            <strong>RM {{ "%.2f"|format(s.price_cents / 100) }}</strong>
+          </div>
+        {% endfor %}
       </div>
     </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert-error">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if receipt %}
+      <section>
+        <div class="alert-success">
+          <strong>Booking Successful!</strong> Your slot has been reserved.
+        </div>
+        <h2>Booking Receipt</h2>
+        <div class="receipt-box">
+          <div class="receipt-row"><span>Reference ID</span><strong>#{{ receipt.id }}</strong></div>
+          <div class="receipt-row"><span>Service</span><strong>{{ receipt.service_name }}</strong></div>
+          <div class="receipt-row"><span>Duration</span><span>{{ receipt.duration_mins }} mins</span></div>
+          <div class="receipt-row"><span>Price</span><strong>RM {{ "%.2f"|format(receipt.price_cents / 100) }}</strong></div>
+          <div class="receipt-row"><span>Date</span><span>{{ receipt.booking_date }}</span></div>
+          <div class="receipt-row"><span>Time Slot</span><span>{{ receipt.time_slot }}</span></div>
+          <div class="receipt-row"><span>Customer</span><span>{{ receipt.customer_name }}</span></div>
+          <div class="receipt-row"><span>Phone</span><span>{{ receipt.customer_phone }}</span></div>
+          <div class="receipt-row"><span>Status</span><strong>{{ receipt.status }}</strong></div>
+        </div>
+        <a href="/" class="btn-link btn-secondary">Book Another Slot</a>
+      </section>
+    {% else %}
+      <section>
+        <h2>Make a Booking</h2>
+        <form action="/api/bookings" method="POST">
+          <div class="form-group">
+            <label for="service_id">Service</label>
+            <select id="service_id" name="service_id" required>
+              <option value="">-- Select a service --</option>
+              {% for s in services %}
+                <option value="{{ s.id }}">{{ s.name }} (RM {{ "%.2f"|format(s.price_cents / 100) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="booking_date">Date</label>
+            <input type="date" id="booking_date" name="booking_date" required>
+          </div>
+
+          <div class="form-group">
+            <label for="time_slot">Time Slot</label>
+            <select id="time_slot" name="time_slot" required>
+              <option value="">-- Select a time slot --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="customer_name">Your Name</label>
+            <input type="text" id="customer_name" name="customer_name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="customer_phone">Phone Number</label>
+            <input type="tel" id="customer_phone" name="customer_phone" required>
+          </div>
+
+          <button type="submit">Confirm Booking</button>
+        </form>
+      </section>
+    {% endif %}
   </main>
+
+  <script>
+    const SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"];
+    const dateEl = document.getElementById("booking_date");
+    const slotEl = document.getElementById("time_slot");
+
+    if (dateEl && slotEl) {
+      dateEl.min = new Date().toISOString().split("T")[0];
+
+      dateEl.addEventListener("change", async () => {
+        slotEl.innerHTML = '<option value="">-- Select a time slot --</option>';
+        if (!dateEl.value) return;
+
+        const res = await fetch(`/api/booked-slots?date=${encodeURIComponent(dateEl.value)}`);
+        const data = await res.json();
+        const booked = new Set(data.slots || []);
+
+        for (const slot of SLOTS) {
+          const opt = document.createElement("option");
+          opt.value = slot;
+          opt.textContent = booked.has(slot) ? `${slot} (Booked)` : slot;
+          opt.disabled = booked.has(slot);
+          slotEl.appendChild(opt);
+        }
+      });
+    }
+  </script>
 </body>
 </html>
